@@ -118,3 +118,21 @@ Para rodar toda madrugada, adicione ao crontab da conta que pode operar o Docker
 - Em **Podcasts → Importar em lote**, é possível revisar até 20 arquivos por vez, escolher unidade curricular e tags em comum e salvar os episódios como rascunhos. Se um arquivo falhar, os demais podem continuar. O botão de envio permite tentar novamente os itens que falharam.
 - O painel exibe atividade por intervalo no horário de São Paulo. Uma reprodução conta como concluída quando o player toca pelo menos 90% do áudio. O relatório usa contagens agregadas e começa a registrar dados após a atualização.
 - Os botões **QR Code** nas páginas de episódio e trilha geram e baixam um PNG com o endereço de compartilhamento atual. Use o domínio público ou institucional quando o QR Code for destinado aos alunos.
+
+### Instalação automatizada em VPS
+
+Aponte um registro DNS `A` para o IPv4 da VPS. Se houver registro `AAAA`, confirme que ele aponta para o IPv6 da mesma máquina. Libere as portas TCP 80 e 443 no firewall da VPS e do provedor. O instalador usa Caddy para emitir e renovar o certificado HTTPS, então essas portas precisam estar disponíveis.
+
+Em uma VPS Ubuntu 24.04 ou 26.04, com `git`, `curl` e acesso administrativo:
+
+```bash
+git clone https://github.com/Djalmajunior23/podlab.git
+cd podlab
+bash scripts/install-vps.sh podcasts.seudominio.com professor@seudominio.com
+```
+
+O script instala Docker com Compose v2 quando necessário no Ubuntu. Em outras distribuições, pode usar uma instalação prévia do Docker Compose v2. Se ele precisar de privilégios administrativos, usa `sudo`.
+
+Na instalação inicial, a senha aleatória fica no arquivo privado `.env`, na variável `ADMIN_PASSWORD`. Consulte-a localmente na VPS para entrar em `/admin` e troque-a em **Minha conta**. O script preserva um `.env` existente e os volumes de dados. O e-mail informado é usado na criação inicial da conta.
+
+Para atualizar o sistema, rode `git pull --ff-only` na cópia da VPS e execute novamente o instalador com o mesmo domínio. Para inspecionar os serviços, use `docker compose -f docker-compose.yml -f deploy/vps.compose.yml ps`. O site, a API e o painel usam o mesmo domínio.

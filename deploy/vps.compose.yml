@@ -1,0 +1,23 @@
+services:
+  podlab:
+    environment:
+      COOKIE_SECURE: "true"
+      DEMO_DATA: "false"
+      TRUST_PROXY: "true"
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile.local:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      podlab:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:
