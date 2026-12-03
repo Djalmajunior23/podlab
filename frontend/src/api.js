@@ -5,8 +5,14 @@ export async function api(path, method = 'GET', data, options = {}) {
     headers: { 'X-PodLab-Request': '1', ...(data === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: data === undefined ? undefined : JSON.stringify(data),
   });
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error || 'Não foi possível concluir a ação.');
+  let body;
+  try {
+    body = await response.json();
+  } catch (error) {
+    if (error.name === 'AbortError') throw error;
+    throw new Error('A API do PodLab está indisponível. Verifique a configuração do servidor e tente novamente.');
+  }
+  if (!response.ok) throw new Error(body?.error || 'Não foi possível concluir a ação.');
   return body;
 }
 

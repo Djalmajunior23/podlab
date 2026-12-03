@@ -432,7 +432,9 @@ function App() {
   const { data, error } = useResource('/config');
   const [session, setUser] = useState(undefined);
   useEffect(() => { if (data) document.title = data.siteName; }, [data]);
-  if (error) return <Notice title={error}/>;
+  if (error) return <main className="wrap container main-content"><Notice title={error}>
+    <button className="button btn btn--primary" onClick={() => window.location.reload()}>Tentar novamente</button>
+  </Notice></main>;
   if (!data) return <p className="loading" role="status">Carregando biblioteca…</p>;
   const config = { ...data, user: session === undefined ? data.user : session };
   return <Context.Provider value={{ config, setUser }}><BrowserRouter><Layout/></BrowserRouter></Context.Provider>;

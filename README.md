@@ -46,15 +46,14 @@ No painel, crie o curso e a unidade curricular antes de cadastrar um episódio. 
 
 ## Frontend na Vercel
 
-Configure a raiz do projeto na raiz do repositório. O `vercel.json` publica o build de `frontend/dist` e suporta a abertura direta de páginas do catálogo, episódios e trilhas.
+Use a raiz do repositório como **Root Directory** e deixe **Build Command** e **Output Directory** sob controle do `vercel.json`. O build usa a configuração de rotas da Vercel para publicar a interface e encaminhar `/api` ao backend.
 
-Para usar o sistema completo, hospede a API em um servidor HTTPS com volume persistente para SQLite e uploads. No `vercel.json`, acrescente ao início da lista `rewrites` uma regra que encaminhe a API ao servidor, substituindo o domínio do exemplo pelo domínio real:
+1. Rode o serviço Node.js do PodLab em um servidor com HTTPS e armazenamento persistente para o banco SQLite e os áudios. O fluxo Docker abaixo publica a API e também pode servir a interface diretamente no mesmo domínio.
+2. Confirme que `/api/config` nesse servidor retorna JSON. Configure o login de produção com `COOKIE_SECURE=true`.
+3. Na Vercel, em **Settings → Environment Variables**, defina `PODLAB_BACKEND_ORIGIN` com a origem HTTPS do servidor, como `https://api.seu-dominio.com`, sem o sufixo `/api`. Se houver uma configuração manual de **Output Directory**, desative-a.
+4. Faça um novo deploy e confirme que `/api/config` no domínio da Vercel retorna JSON e que `/catalogo` abre diretamente.
 
-```json
-{ "source": "/api/:path*", "destination": "https://api.seu-dominio.com/api/:path*" }
-```
-
-Mantenha essa regra no mesmo domínio público do frontend para que login e uploads continuem usando as rotas `/api` de mesma origem. Para publicar frontend, API e armazenamento juntos, use o fluxo Docker abaixo.
+O build da Vercel exige essa variável. O Node grava o SQLite e os arquivos no volume do servidor da API.
 
 ## Deploy em VPS
 

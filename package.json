@@ -8,7 +8,8 @@
     "build": "vite build frontend",
     "start": "node backend/server.mjs",
     "seed": "node backend/seed.mjs",
-    "dev:ui": "vite frontend"
+    "dev:ui": "vite frontend",
+    "build:vercel": "node scripts/build-vercel.mjs"
   },
   "repository": {
     "type": "git",
