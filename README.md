@@ -44,6 +44,18 @@ No painel, crie o curso e a unidade curricular antes de cadastrar um episódio. 
 | `TRUST_PROXY` | `false`. Use `true` quando o Nginx for o único proxy na frente do Node. |
 | `DEMO_DATA` | `true`. Use `false` antes do primeiro seed para iniciar sem conteúdo fictício. |
 
+## Frontend na Vercel
+
+Configure a raiz do projeto na raiz do repositório. O `vercel.json` publica o build de `frontend/dist` e suporta a abertura direta de páginas do catálogo, episódios e trilhas.
+
+Para usar o sistema completo, hospede a API em um servidor HTTPS com volume persistente para SQLite e uploads. No `vercel.json`, acrescente ao início da lista `rewrites` uma regra que encaminhe a API ao servidor, substituindo o domínio do exemplo pelo domínio real:
+
+```json
+{ "source": "/api/:path*", "destination": "https://api.seu-dominio.com/api/:path*" }
+```
+
+Mantenha essa regra no mesmo domínio público do frontend para que login e uploads continuem usando as rotas `/api` de mesma origem. Para publicar frontend, API e armazenamento juntos, use o fluxo Docker abaixo.
+
 ## Deploy em VPS
 
 1. Prepare Docker com o plugin Compose e Nginx. Copie `.env.example` para `.env`, configure o primeiro administrador, `DEMO_DATA=false`, `COOKIE_SECURE=true` e `TRUST_PROXY=true`.
