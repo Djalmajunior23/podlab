@@ -1,167 +1,109 @@
-# podlab
-A Biblioteca de Podcasts centraliza em um único endereço os áudios de apoio às aulas. Cada podcast fica vinculado a um curso e a uma unidade curricular, com descrição, tags, transcrição e materiais complementares. O aluno encontra o que precisa pela busca ou pelos filtros, escuta no player do próprio site e baixa o arquivo para ouvir offline.
+# Biblioteca de Podcasts
 
-#✨ Funcionalidades
-Para os alunos
-Catálogo em cards com capa, título, duração, curso/UC e data
-Busca por título, tema, tag ou palavra da descrição
-Filtros por curso, unidade curricular, tag e data; ordenação por recentes, mais ouvidos ou ordem alfabética
-Player integrado com play/pause, barra de progresso, velocidade (0.75x a 2x), volume e avançar/voltar 15 s
-Download do áudio original
-Transcrição/resumo e materiais anexos (PDF, slides, links)
-Playlists (trilhas) com sequência de podcasts
-Favoritos e retomada de onde parou (com login)
-Link direto para compartilhar cada podcast ou playlist
-Para o professor (painel administrativo)
-CRUD completo de podcasts, cursos, unidades curriculares, tags e playlists
-Upload de áudio (MP3, M4A, WAV, OGG) com barra de progresso
-Status de publicação: rascunho, publicado ou oculto, com agendamento
-Anexo de materiais complementares e da fonte usada no NotebookLM
-Estatísticas de reproduções e downloads
-Gestão de usuários
+O PodLab organiza áudios de apoio às aulas por curso, unidade curricular e tag. O professor publica arquivos exportados do NotebookLM e pode incluir capa, transcrição, materiais e links. Os estudantes podem ouvir, baixar e compartilhar episódios ou trilhas. Com uma conta, também podem salvar favoritos e retomar a reprodução.
 
-#🛠️ Tecnologias
+## Desenvolvimento local
 
-Camada	Tecnologia
-Front-end	React, TypeScript, Tailwind CSS
-Back-end	Node.js, TypeScript (Express ou Fastify)
-Banco de dados	PostgreSQL (ou SQLite para versão simples) com Prisma
-Armazenamento	Disco local do servidor ou S3 compatível
-Autenticação	JWT em cookies httpOnly
-Deploy	Docker, docker-compose e Nginx
+Requer Node.js **24** e npm. Execute os comandos na raiz do repositório.
 
-#📁 Estrutura do projeto
-biblioteca-podcasts/
-├── backend/
-│   ├── prisma/            # schema e seed do banco
-│   ├── src/
-│   │   ├── routes/        # rotas da API
-│   │   ├── controllers/
-│   │   ├── middlewares/   # autenticação, upload, validação
-│   │   └── server.ts
-│   └── Dockerfile
-├── frontend/
-│   ├── src/
-│   │   ├── pages/         # catálogo, podcast, playlists, admin
-│   │   ├── components/    # player, cards, filtros
-│   │   └── main.tsx
-│   └── Dockerfile
-├── uploads/               # áudios e capas (volume persistente)
-├── docker-compose.yml
-├── .env.example
-└── README.md
-
-#✅ Pré-requisitos
-Node.js 20 ou superior
-Docker e Docker Compose (para rodar em contêiner)
-PostgreSQL 15 ou superior (caso rode sem Docker)
-🚀 Como rodar localmente
-bash
-# 1. Clonar o repositório
-git clone https://github.com/SEU-USUARIO/biblioteca-podcasts.git
-cd biblioteca-podcasts
-
-# 2. Criar o arquivo de variáveis de ambiente
+```bash
+npm ci
 cp .env.example .env
-# edite o .env com seus valores
+```
 
-# 3. Subir tudo com Docker
-docker compose up -d --build
+Defina `ADMIN_EMAIL` e uma senha inicial forte em `ADMIN_PASSWORD` no arquivo `.env`. Para uma instalação local, o seed pode gerar uma senha aleatória se a variável estiver vazia. Nesse caso, execute o seed em um terminal privado para anotar a senha inicial.
 
-# 4. Criar as tabelas e os dados de exemplo
-docker compose exec backend npx prisma migrate deploy
-docker compose exec backend npx prisma db seed
+```bash
+npm run seed
+npm run build
+npm start
+```
 
-Acesse:
+Abra http://localhost:3000. O seed cria as tabelas, o primeiro administrador e, com `DEMO_DATA=true`, três cursos, seis episódios fictícios, três tags e uma trilha. Os áudios de exemplo são amostras instrumentais. O seed pode ser repetido sem recriar dados excluídos. A aplicação usa SQLite e salva os arquivos em `data/uploads/` por padrão.
 
-Site: http://localhost:3000
-API: http://localhost:4000
-Sem Docker
-bash
-# Back-end
-cd backend
-npm install
-npx prisma migrate dev
-npx prisma db seed
-npm run dev
+Para desenvolver com recarga automática, rode `npm run dev` para a API na porta 3000 e `npm run dev:ui` em outro terminal para a interface na porta 5173. O Vite redireciona `/api` para a porta 3000 nesse fluxo.
 
-# Front-end (em outro terminal)
-cd frontend
-npm install
-npm run dev
+## Primeiro acesso
 
-#⚙️ Variáveis de ambiente
-Variável	Descrição	Exemplo
-DATABASE_URL	String de conexão do PostgreSQL	postgresql://user:senha@db:5432/podcasts
-JWT_SECRET	Chave para assinar os tokens	uma-chave-longa-e-aleatoria
-PORT	Porta da API	4000
-FRONTEND_URL	URL do site (CORS)	http://localhost:3000
-UPLOAD_DIR	Pasta dos áudios e capas	./uploads
-MAX_UPLOAD_MB	Tamanho máximo do upload	200
-STORAGE_DRIVER	local ou s3	local
-ACESSO_PUBLICO	true libera o catálogo sem login	true
-ADMIN_EMAIL	E-mail do primeiro administrador	professor@escola.com
-ADMIN_PASSWORD	Senha inicial do administrador	trocar-no-primeiro-acesso
+Visite `/admin` e use a conta criada pelo seed. Em **Minha conta**, troque a senha inicial. Em **Usuários**, o professor pode criar contas de aluno e de outros professores. Para exigir conta de aluno, configure `ACESSO_PUBLICO=false` e reinicie a aplicação.
 
-#👤 Primeiro acesso do administrador
+No painel, crie o curso e a unidade curricular antes de cadastrar um episódio. É possível pré-visualizar o áudio, adicionar tags e materiais, salvar como rascunho ou oculto e escolher **Publicado** com uma data futura. O episódio fica disponível automaticamente na data configurada.
 
-O seed cria o usuário definido em ADMIN_EMAIL e ADMIN_PASSWORD. Entre em /admin, faça login e troque a senha imediatamente.
+## Configuração
 
-#🎙️ Como publicar um podcast
-No NotebookLM, gere o áudio (Audio Overview) e baixe o arquivo.
-Entre no painel administrativo e clique em Novo podcast.
-Envie o áudio e preencha título, descrição, curso, unidade curricular e tags.
-(Opcional) Cole a transcrição, envie a capa e anexe materiais de apoio.
-Escolha Publicado (ou Rascunho) e salve.
-🌐 Deploy em VPS
-bash
-# No servidor
-git clone https://github.com/SEU-USUARIO/biblioteca-podcasts.git
-cd biblioteca-podcasts
-cp .env.example .env   # configure para produção
-docker compose -f docker-compose.yml up -d --build
+| Variável | Padrão / uso |
+| --- | --- |
+| `PORT` | `3000`. Porta do Node ou porta publicada no host pelo Compose. |
+| `DATA_DIR` | `./data`. Diretório do banco e dos uploads. No Compose, usa `/app/data`. |
+| `MAX_UPLOAD_MB` | `200` por arquivo. |
+| `ACESSO_PUBLICO` | `true`. Use `false` para exigir login. |
+| `SITE_NAME` | `Biblioteca de Podcasts`. Nome no cabeçalho, rodapé e título da página. |
+| `ADMIN_EMAIL` | `professor@escola.com`. E-mail usado na criação inicial do administrador. |
+| `ADMIN_PASSWORD` | Senha inicial, de 12 a 72 bytes. Defina antes do primeiro seed em produção. |
+| `COOKIE_SECURE` | `false` no desenvolvimento HTTP. Configure `true` com HTTPS. |
+| `TRUST_PROXY` | `false`. Use `true` quando o Nginx for o único proxy na frente do Node. |
+| `DEMO_DATA` | `true`. Use `false` antes do primeiro seed para iniciar sem conteúdo fictício. |
 
-Recomendações:
+## Deploy em VPS
 
-Use Nginx como proxy reverso e configure HTTPS com Certbot (Let's Encrypt)
-Ajuste client_max_body_size no Nginx para comportar os uploads
-Habilite suporte a Range requests para o áudio carregar e avançar rápido
-Use senhas fortes e um JWT_SECRET único
+1. Prepare Docker com o plugin Compose e Nginx. Copie `.env.example` para `.env`, configure o primeiro administrador, `DEMO_DATA=false`, `COOKIE_SECURE=true` e `TRUST_PROXY=true`.
+2. Rode `docker compose up -d --build` e consulte `docker compose ps`. O Compose publica a aplicação em `127.0.0.1:3000` por padrão.
+3. Configure o domínio e HTTPS no Nginx. Em um bloco HTTPS, direcione a aplicação para a porta do Compose e dimensione o corpo da requisição pelo total de arquivos que serão enviados juntos.
 
-#💾 Backup
-bash
-# Banco de dados
-docker compose exec db pg_dump -U user podcasts > backup_$(date +%F).sql
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 400m;
+    proxy_read_timeout 300s;
+    proxy_request_buffering off;
+}
+```
 
-# Áudios e capas
-tar -czf uploads_$(date +%F).tar.gz uploads/
+Se a VPS usar um proxy de saída com uma CA corporativa, passe o bundle de certificados confiáveis do host durante o build com `docker build --secret id=npm_ca,src=/etc/ssl/certs/ca-certificates.crt -t podlab-podlab .`. Em seguida, suba a imagem com `docker compose up -d --no-build`.
 
-Agende esses comandos com cron e guarde as cópias fora do servidor.
+O Express responde a requisições parciais do áudio. Preserve os cabeçalhos HTTP de intervalo no proxy. O app usa senhas com bcrypt, sessões opacas em cookies HttpOnly, proteção de origem para mutações, consultas parametrizadas e limite de tentativas de login. O cadastro de aluno exige apenas nome, e-mail e senha.
 
-#🔒 Segurança
-Senhas armazenadas com hash (bcrypt/argon2)
-Validação de tipo e tamanho dos arquivos no servidor
-Proteção contra CSRF, XSS e SQL injection
-Limite de tentativas de login
-Coleta mínima de dados dos alunos, em conformidade com a LGPD
-⚖️ Direitos de uso
+## Backup e restauração
 
-O áudio é gerado a partir das fontes enviadas ao NotebookLM. Antes de publicar, confirme que você pode redistribuir esse conteúdo aos alunos.
+Faça a cópia do banco e dos uploads juntos. Para Docker, execute a partir da raiz do projeto. A parada do serviço mantém o banco e os arquivos consistentes durante a cópia.
 
-🗺️ Melhorias futuras
-Transcrição automática
-QR Code por podcast
-Feed RSS para apps de podcast
-Comentários e avaliações
-Versão PWA para ouvir offline
-🤝 Contribuição
-Faça um fork do projeto
-Crie uma branch: git checkout -b minha-melhoria
-Faça o commit: git commit -m "Adiciona minha melhoria"
-Envie: git push origin minha-melhoria
-Abra um Pull Request
-📄 Licença
+```bash
+docker compose stop podlab
+docker compose run --rm --no-deps -T podlab tar -C /app/data -czf - . > "podlab-$(date +%F).tar.gz"
+docker compose start podlab
+```
 
-Distribuído sob a licença MIT. Veja o arquivo LICENSE para mais detalhes.
+No modo local, pare o Node e execute `tar -C data -czf podlab-backup.tar.gz .`, ajustando o diretório para `DATA_DIR`. Guarde os backups em local privado, pois incluem hashes de senha e dados de contas. Para restaurar no Docker, use um volume novo com o serviço parado e rode `docker compose run --rm --no-deps -T podlab tar -C /app/data -xzf - < podlab-backup.tar.gz`. Depois, suba o serviço. Mantenha o volume anterior até validar a cópia restaurada.
 
-Desenvolvido para apoiar o aprendizado dos alunos com conteúdo em áudio, acessível a qualquer hora e lugar. 🎓
+## Estrutura
+
+- `backend/db.mjs` cria o esquema SQLite e concentra as operações transacionais.
+- `backend/seed.mjs` cria a conta inicial e o conteúdo de demonstração.
+- `backend/server.mjs` serve a API, os uploads autorizados e o build da aplicação.
+- `frontend/src/` contém o catálogo, o player, as trilhas, a conta e a administração.
+
+## Melhorias futuras
+
+Importação em lote, transcrição automática, QR Code por episódio, feed RSS, comentários e suporte offline via PWA.
+
+### Backup automático com teste de restauração
+
+Em uma instalação Docker, execute `bash scripts/backup.sh /caminho/privado/backups`. O script pausa o serviço para copiar banco e arquivos no mesmo estado, reinicia o serviço se ele estava rodando e extrai o arquivo em um diretório temporário para testar a restauração. O teste verifica a integridade do SQLite, as chaves estrangeiras e os arquivos referenciados pelo banco. A cópia final só recebe o nome de backup depois que o teste passa.
+
+Para rodar toda madrugada, adicione ao crontab da conta que pode operar o Docker. Ajuste os caminhos e use um destino privado, preferencialmente em outro disco ou servidor.
+
+```cron
+15 3 * * * /usr/bin/bash /srv/podlab/scripts/backup.sh /srv/backups/podlab
+```
+
+## Transcrições, importação e métricas
+
+- A busca do catálogo inclui transcrições e mostra trechos correspondentes. Para incluir o salto no áudio, envie um arquivo WebVTT ou SRT no editor. Os tempos aparecem na página do episódio.
+- Em **Podcasts → Importar em lote**, é possível revisar até 20 arquivos por vez, escolher unidade curricular e tags em comum e salvar os episódios como rascunhos. Se um arquivo falhar, os demais podem continuar. O botão de envio permite tentar novamente os itens que falharam.
+- O painel exibe atividade por intervalo no horário de São Paulo. Uma reprodução conta como concluída quando o player toca pelo menos 90% do áudio. O relatório usa contagens agregadas e começa a registrar dados após a atualização.
+- Os botões **QR Code** nas páginas de episódio e trilha geram e baixam um PNG com o endereço de compartilhamento atual. Use o domínio público ou institucional quando o QR Code for destinado aos alunos.

@@ -1,0 +1,46 @@
+{
+  "name": "podlab",
+  "version": "1.0.0",
+  "description": "A Biblioteca de Podcasts centraliza em um único endereço os áudios de apoio às aulas. Cada podcast fica vinculado a um curso e a uma unidade curricular, com descrição, tags, transcrição e materiais complementares. O aluno encontra o que precisa pela busca ou pelos filtros, escuta no player do próprio site e baixa o arquivo para ouvir offline.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch backend/server.mjs",
+    "build": "vite build frontend",
+    "start": "node backend/server.mjs",
+    "seed": "node backend/seed.mjs",
+    "dev:ui": "vite frontend"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Djalmajunior23/podlab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Djalmajunior23/podlab/issues"
+  },
+  "homepage": "https://github.com/Djalmajunior23/podlab#readme",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "lucide-react": "^1.87.0",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  },
+  "private": true
+}
