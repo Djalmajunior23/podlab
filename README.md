@@ -1,6 +1,7 @@
 # podlab
 A Biblioteca de Podcasts centraliza em um único endereço os áudios de apoio às aulas. Cada podcast fica vinculado a um curso e a uma unidade curricular, com descrição, tags, transcrição e materiais complementares. O aluno encontra o que precisa pela busca ou pelos filtros, escuta no player do próprio site e baixa o arquivo para ouvir offline.
-✨ Funcionalidades
+
+#✨ Funcionalidades
 Para os alunos
 Catálogo em cards com capa, título, duração, curso/UC e data
 Busca por título, tema, tag ou palavra da descrição
@@ -18,7 +19,9 @@ Status de publicação: rascunho, publicado ou oculto, com agendamento
 Anexo de materiais complementares e da fonte usada no NotebookLM
 Estatísticas de reproduções e downloads
 Gestão de usuários
-🛠️ Tecnologias
+
+#🛠️ Tecnologias
+
 Camada	Tecnologia
 Front-end	React, TypeScript, Tailwind CSS
 Back-end	Node.js, TypeScript (Express ou Fastify)
@@ -26,7 +29,8 @@ Banco de dados	PostgreSQL (ou SQLite para versão simples) com Prisma
 Armazenamento	Disco local do servidor ou S3 compatível
 Autenticação	JWT em cookies httpOnly
 Deploy	Docker, docker-compose e Nginx
-📁 Estrutura do projeto
+
+#📁 Estrutura do projeto
 biblioteca-podcasts/
 ├── backend/
 │   ├── prisma/            # schema e seed do banco
@@ -46,7 +50,8 @@ biblioteca-podcasts/
 ├── docker-compose.yml
 ├── .env.example
 └── README.md
-✅ Pré-requisitos
+
+#✅ Pré-requisitos
 Node.js 20 ou superior
 Docker e Docker Compose (para rodar em contêiner)
 PostgreSQL 15 ou superior (caso rode sem Docker)
@@ -84,7 +89,8 @@ npm run dev
 cd frontend
 npm install
 npm run dev
-⚙️ Variáveis de ambiente
+
+#⚙️ Variáveis de ambiente
 Variável	Descrição	Exemplo
 DATABASE_URL	String de conexão do PostgreSQL	postgresql://user:senha@db:5432/podcasts
 JWT_SECRET	Chave para assinar os tokens	uma-chave-longa-e-aleatoria
@@ -96,11 +102,12 @@ STORAGE_DRIVER	local ou s3	local
 ACESSO_PUBLICO	true libera o catálogo sem login	true
 ADMIN_EMAIL	E-mail do primeiro administrador	professor@escola.com
 ADMIN_PASSWORD	Senha inicial do administrador	trocar-no-primeiro-acesso
-👤 Primeiro acesso do administrador
+
+#👤 Primeiro acesso do administrador
 
 O seed cria o usuário definido em ADMIN_EMAIL e ADMIN_PASSWORD. Entre em /admin, faça login e troque a senha imediatamente.
 
-🎙️ Como publicar um podcast
+#🎙️ Como publicar um podcast
 No NotebookLM, gere o áudio (Audio Overview) e baixe o arquivo.
 Entre no painel administrativo e clique em Novo podcast.
 Envie o áudio e preencha título, descrição, curso, unidade curricular e tags.
@@ -120,7 +127,8 @@ Use Nginx como proxy reverso e configure HTTPS com Certbot (Let's Encrypt)
 Ajuste client_max_body_size no Nginx para comportar os uploads
 Habilite suporte a Range requests para o áudio carregar e avançar rápido
 Use senhas fortes e um JWT_SECRET único
-💾 Backup
+
+#💾 Backup
 bash
 # Banco de dados
 docker compose exec db pg_dump -U user podcasts > backup_$(date +%F).sql
@@ -130,7 +138,7 @@ tar -czf uploads_$(date +%F).tar.gz uploads/
 
 Agende esses comandos com cron e guarde as cópias fora do servidor.
 
-🔒 Segurança
+#🔒 Segurança
 Senhas armazenadas com hash (bcrypt/argon2)
 Validação de tipo e tamanho dos arquivos no servidor
 Proteção contra CSRF, XSS e SQL injection
